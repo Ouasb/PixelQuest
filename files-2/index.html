@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Quest – The Ultimate Kids' Handheld Console</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900;1000&display=swap" rel="stylesheet">
+<script src="https://js.stripe.com/v3/"></script>
+<style>
+:root{
+  --y:#FFD600;--o:#FF6B00;--pk:#FF3DAD;--bl:#00BFFF;
+  --pu:#7C3AED;--gr:#00E676;--re:#FF4444;
+  --dark:#08011A;--dark2:#0D0520;--card:#13072E;
+  --card2:#1C0A40;--border:#2E1060;--border2:#4A1B8F;
+  --txt:#FFFFFF;--soft:#C9B8F0;--muted:#7B6A9E;
+  --nav-h:68px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Nunito',sans-serif;background:var(--dark);color:var(--txt);overflow-x:hidden;min-width:0}
+img,svg{max-width:100%;display:block}
+a{text-decoration:none;color:inherit}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");opacity:.025;pointer-events:none;z-index:9998}
+.mesh-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.mesh-bg::before{content:'';position:absolute;inset:-50%;background:radial-gradient(ellipse 60% 50% at 20% 20%,rgba(124,58,237,.18) 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 80% 15%,rgba(255,61,173,.12) 0%,transparent 55%),radial-gradient(ellipse 40% 60% at 10% 70%,rgba(0,191,255,.10) 0%,transparent 55%),radial-gradient(ellipse 55% 45% at 85% 75%,rgba(124,58,237,.14) 0%,transparent 60%);animation:meshDrift 20s ease-in-out infinite alternate}
+@keyframes meshDrift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(3%,2%) scale(1.05)}}
+.stars{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(1px 1px at 8% 12%,rgba(255,255,255,.8),transparent),radial-gradient(1.5px 1.5px at 22% 35%,rgba(255,255,255,.6),transparent),radial-gradient(1px 1px at 38% 8%,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 55% 55%,rgba(255,255,255,.5),transparent),radial-gradient(1.5px 1.5px at 72% 28%,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 88% 70%,rgba(255,255,255,.6),transparent),radial-gradient(1px 1px at 14% 78%,rgba(255,255,255,.8),transparent),radial-gradient(1px 1px at 62% 88%,rgba(255,255,255,.5),transparent),radial-gradient(1.5px 1.5px at 92% 18%,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 32% 65%,rgba(255,255,255,.6),transparent)}
+.floater{position:fixed;pointer-events:none;z-index:1;font-size:clamp(1rem,2.5vw,1.6rem);opacity:.1;animation:floatUp linear infinite}
+@keyframes floatUp{0%{transform:translateY(110vh) rotate(0deg);opacity:0}10%{opacity:.13}90%{opacity:.08}100%{transform:translateY(-10vh) rotate(360deg);opacity:0}}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(1rem,4vw,2.5rem);height:var(--nav-h);background:rgba(8,1,26,.75);backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid rgba(78,30,160,.4);gap:1rem}
+.nav-logo{display:flex;align-items:center;gap:.6rem;font-family:'Fredoka One',cursive;font-size:clamp(1.1rem,3.5vw,1.7rem);background:linear-gradient(90deg,var(--y),var(--o),var(--pk));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;white-space:nowrap}
+.nav-logo-icon{width:clamp(32px,5vw,42px);height:clamp(32px,5vw,42px);background:linear-gradient(135deg,var(--pu),var(--pk));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:clamp(1rem,2.5vw,1.3rem);flex-shrink:0;box-shadow:0 0 20px rgba(255,61,173,.4);animation:logoGlow 3s ease-in-out infinite}
+@keyframes logoGlow{0%,100%{box-shadow:0 0 15px rgba(124,58,237,.5)}50%{box-shadow:0 0 30px rgba(255,61,173,.7)}}
+.nav-links{display:flex;align-items:center;gap:clamp(.8rem,2.5vw,2rem)}
+.nav-link{font-weight:800;font-size:clamp(.8rem,2vw,.95rem);color:var(--soft);transition:color .2s;white-space:nowrap}
+.nav-link:hover{color:#fff}
+.nav-cta{background:linear-gradient(135deg,var(--o),var(--pk));color:#fff;border:none;padding:clamp(.45rem,1.5vw,.65rem) clamp(.9rem,2.5vw,1.6rem);border-radius:50px;font-family:'Nunito',sans-serif;font-weight:900;font-size:clamp(.75rem,2vw,.95rem);cursor:pointer;white-space:nowrap;transition:transform .2s,box-shadow .2s;box-shadow:0 4px 20px rgba(255,61,173,.4)}
+.nav-cta:hover{transform:scale(1.06);box-shadow:0 6px 30px rgba(255,61,173,.7)}
+
+/* HERO */
+.hero{position:relative;z-index:2;min-height:100svh;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(2rem,5vw,4rem);padding:calc(var(--nav-h) + clamp(2rem,5vw,4rem)) clamp(1rem,6vw,5rem) clamp(3rem,6vw,5rem);max-width:1400px;margin:0 auto}
+.hero-left{display:flex;flex-direction:column;gap:clamp(1rem,2.5vw,1.8rem)}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:.5rem;background:rgba(124,58,237,.2);border:1px solid rgba(124,58,237,.4);border-radius:50px;padding:.4rem 1rem;width:fit-content;font-size:clamp(.72rem,2vw,.85rem);font-weight:800;color:var(--bl);text-transform:uppercase;letter-spacing:1.5px;animation:fadeSlideUp .6s ease both}
+.eyebrow-dot{width:8px;height:8px;background:var(--gr);border-radius:50%;animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+.hero h1{font-family:'Fredoka One',cursive;font-size:clamp(2.8rem,7vw,6rem);line-height:1.02;animation:fadeSlideUp .6s .1s ease both}
+.hero h1 .line2{display:block;background:linear-gradient(90deg,var(--y),var(--o),var(--pk));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-desc{font-size:clamp(.92rem,2vw,1.15rem);color:var(--soft);font-weight:700;line-height:1.65;max-width:480px;animation:fadeSlideUp .6s .2s ease both}
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+.hero-stats{display:flex;gap:clamp(.8rem,2.5vw,2rem);flex-wrap:wrap;animation:fadeSlideUp .6s .3s ease both}
+.stat{display:flex;flex-direction:column}
+.stat-num{font-family:'Fredoka One',cursive;font-size:clamp(1.4rem,3vw,2rem);color:var(--y);line-height:1}
+.stat-label{font-size:clamp(.7rem,1.8vw,.82rem);color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.stat-div{width:1px;background:var(--border2);align-self:stretch}
+.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;animation:fadeSlideUp .6s .35s ease both}
+.btn-hero-primary{display:inline-flex;align-items:center;gap:.6rem;background:linear-gradient(135deg,var(--pk),var(--pu));color:#fff;border:none;padding:clamp(.8rem,2vw,1rem) clamp(1.4rem,3vw,2.2rem);border-radius:14px;font-family:'Nunito',sans-serif;font-weight:900;font-size:clamp(.9rem,2.5vw,1.1rem);cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 8px 35px rgba(124,58,237,.45)}
+.btn-hero-primary:hover{transform:translateY(-3px);box-shadow:0 14px 45px rgba(124,58,237,.65)}
+.btn-hero-secondary{display:inline-flex;align-items:center;gap:.6rem;background:rgba(255,255,255,.07);color:#fff;border:1.5px solid rgba(255,255,255,.18);padding:clamp(.8rem,2vw,1rem) clamp(1.4rem,3vw,2.2rem);border-radius:14px;font-family:'Nunito',sans-serif;font-weight:800;font-size:clamp(.88rem,2.3vw,1.05rem);cursor:pointer;transition:all .2s;backdrop-filter:blur(10px)}
+.btn-hero-secondary:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.35)}
+.trust-row{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;animation:fadeSlideUp .6s .4s ease both}
+.trust-avatars{display:flex}
+.trust-avatar{width:32px;height:32px;border-radius:50%;border:2px solid var(--dark);background:linear-gradient(135deg,var(--pu),var(--pk));display:flex;align-items:center;justify-content:center;font-size:.85rem;margin-left:-8px}
+.trust-avatar:first-child{margin-left:0}
+.trust-text{font-size:clamp(.75rem,2vw,.85rem);font-weight:700;color:var(--soft)}
+.trust-text strong{color:#fff}
+.hero-right{position:relative;display:flex;align-items:center;justify-content:center;animation:fadeSlideUp .6s .2s ease both}
+.device-platform{position:relative;width:100%;max-width:520px;margin:0 auto}
+.device-glow-ring{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:85%;height:85%;border-radius:50%;background:radial-gradient(circle,rgba(124,58,237,.25) 0%,rgba(255,61,173,.12) 50%,transparent 70%);filter:blur(30px);animation:ringPulse 4s ease-in-out infinite}
+@keyframes ringPulse{0%,100%{opacity:.7;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}}
+.device-float{animation:deviceHover 4s ease-in-out infinite;position:relative;z-index:2}
+@keyframes deviceHover{0%,100%{transform:translateY(0) rotateY(-4deg)}50%{transform:translateY(-18px) rotateY(4deg)}}
+.device-svg{width:100%;height:auto;filter:drop-shadow(0 20px 60px rgba(124,58,237,.55)) drop-shadow(0 0 40px rgba(255,61,173,.25))}
+.device-badge{position:absolute;z-index:5;background:rgba(13,5,32,.85);backdrop-filter:blur(12px);border:1.5px solid rgba(255,255,255,.15);border-radius:14px;padding:.6rem .9rem;display:flex;align-items:center;gap:.5rem;font-size:clamp(.72rem,1.8vw,.82rem);font-weight:800;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.db-1{top:8%;right:-5%;animation:badgeFloat1 3s ease-in-out infinite}
+.db-2{bottom:18%;left:-8%;animation:badgeFloat2 3.5s ease-in-out infinite}
+.db-3{top:40%;right:-10%;animation:badgeFloat1 4s ease-in-out infinite .5s}
+@keyframes badgeFloat1{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes badgeFloat2{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+.db-icon{font-size:1.2rem}
+.db-text{display:flex;flex-direction:column;line-height:1.2}
+.db-val{color:#fff;font-size:clamp(.8rem,2vw,.95rem)}
+.db-sub{color:var(--muted);font-size:clamp(.62rem,1.5vw,.72rem)}
+.sparkle{position:absolute;pointer-events:none;animation:sparklePop 2s ease-in-out infinite}
+.sparkle:nth-child(1){top:5%;left:15%;font-size:1.4rem;animation-delay:0s}
+.sparkle:nth-child(2){top:15%;right:8%;font-size:1rem;animation-delay:.6s}
+.sparkle:nth-child(3){bottom:25%;right:5%;font-size:1.2rem;animation-delay:1.2s}
+.sparkle:nth-child(4){bottom:10%;left:20%;font-size:.9rem;animation-delay:1.8s}
+@keyframes sparklePop{0%,100%{transform:scale(1) rotate(0deg);opacity:.8}50%{transform:scale(1.4) rotate(15deg);opacity:1}}
+
+/* MARQUEE */
+.marquee-wrap{position:relative;z-index:2;border-top:1px solid rgba(78,30,160,.35);border-bottom:1px solid rgba(78,30,160,.35);background:rgba(124,58,237,.08);padding:.9rem 0;overflow:hidden}
+.marquee-track{display:flex;width:max-content;animation:marqueeScroll 30s linear infinite}
+.marquee-track:hover{animation-play-state:paused}
+.marquee-item{display:inline-flex;align-items:center;gap:.6rem;padding:0 2.5rem;font-weight:800;font-size:clamp(.8rem,2vw,.9rem);color:var(--soft);white-space:nowrap}
+.marquee-item span{color:var(--y)}
+@keyframes marqueeScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* SECTIONS */
+.section{position:relative;z-index:2;padding:clamp(3.5rem,8vw,7rem) clamp(1rem,5vw,3rem);max-width:1300px;margin:0 auto}
+.section-label{display:inline-flex;align-items:center;gap:.5rem;background:rgba(0,230,118,.1);border:1px solid rgba(0,230,118,.25);border-radius:50px;padding:.35rem .9rem;font-size:clamp(.68rem,1.8vw,.78rem);font-weight:800;color:var(--gr);text-transform:uppercase;letter-spacing:2px;margin-bottom:1rem}
+.section-heading{font-family:'Fredoka One',cursive;font-size:clamp(1.9rem,5vw,3.8rem);line-height:1.08;margin-bottom:.6rem}
+.section-heading .hl{background:linear-gradient(90deg,var(--y),var(--o));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.section-sub{color:var(--soft);font-size:clamp(.88rem,2vw,1.05rem);font-weight:700;max-width:540px;line-height:1.6;margin-bottom:clamp(2rem,5vw,4rem)}
+
+/* FEATURES */
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(.8rem,2vw,1.4rem)}
+.feat-card{background:linear-gradient(135deg,var(--card),var(--card2));border:1.5px solid var(--border);border-radius:22px;padding:clamp(1.4rem,3vw,2.2rem);transition:transform .3s,border-color .3s,box-shadow .3s;position:relative;overflow:hidden}
+.feat-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(124,58,237,.06) 0%,transparent 60%);pointer-events:none}
+.feat-card:hover{transform:translateY(-6px) scale(1.01);border-color:var(--pu);box-shadow:0 20px 50px rgba(124,58,237,.25)}
+.feat-card.wide{grid-column:span 2}
+.feat-icon-wrap{width:clamp(46px,7vw,58px);height:clamp(46px,7vw,58px);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:clamp(1.4rem,3vw,1.8rem);margin-bottom:clamp(.8rem,2vw,1.2rem)}
+.fi-purple{background:linear-gradient(135deg,rgba(124,58,237,.35),rgba(124,58,237,.15));border:1px solid rgba(124,58,237,.3)}
+.fi-pink{background:linear-gradient(135deg,rgba(255,61,173,.35),rgba(255,61,173,.15));border:1px solid rgba(255,61,173,.3)}
+.fi-blue{background:linear-gradient(135deg,rgba(0,191,255,.35),rgba(0,191,255,.15));border:1px solid rgba(0,191,255,.3)}
+.fi-green{background:linear-gradient(135deg,rgba(0,230,118,.35),rgba(0,230,118,.15));border:1px solid rgba(0,230,118,.3)}
+.fi-orange{background:linear-gradient(135deg,rgba(255,107,0,.35),rgba(255,107,0,.15));border:1px solid rgba(255,107,0,.3)}
+.fi-yellow{background:linear-gradient(135deg,rgba(255,214,0,.35),rgba(255,214,0,.15));border:1px solid rgba(255,214,0,.3)}
+.feat-card h3{font-family:'Fredoka One',cursive;font-size:clamp(1.1rem,2.5vw,1.5rem);margin-bottom:.4rem;color:#fff}
+.feat-card p{color:var(--soft);font-size:clamp(.8rem,1.8vw,.95rem);font-weight:600;line-height:1.6}
+.feat-pill{display:inline-block;margin-top:.8rem;background:rgba(0,230,118,.12);border:1px solid rgba(0,230,118,.25);border-radius:50px;padding:.25rem .8rem;font-size:clamp(.68rem,1.8vw,.78rem);font-weight:800;color:var(--gr)}
+.feat-bar-wrap{margin-top:1.2rem}
+.feat-bar-label{display:flex;justify-content:space-between;margin-bottom:.35rem;font-size:.82rem;font-weight:800;color:var(--soft)}
+.feat-bar-track{height:8px;background:rgba(255,255,255,.08);border-radius:50px;overflow:hidden}
+.feat-bar-fill{height:100%;border-radius:50px;animation:barGrow 1.5s ease both}
+@keyframes barGrow{from{width:0}to{width:var(--w)}}
+
+/* SHOWCASE */
+.showcase-section{position:relative;z-index:2;background:linear-gradient(180deg,transparent,rgba(124,58,237,.06),transparent);border-top:1px solid rgba(78,30,160,.25);border-bottom:1px solid rgba(78,30,160,.25);padding:clamp(3rem,7vw,6rem) clamp(1rem,5vw,3rem);overflow:hidden}
+.showcase-inner{max-width:1300px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,5rem);align-items:center}
+.showcase-device{position:relative;display:flex;align-items:center;justify-content:center;animation:deviceHover 4s ease-in-out infinite}
+.showcase-svg{width:100%;max-width:480px;filter:drop-shadow(0 24px 70px rgba(124,58,237,.6)) drop-shadow(0 0 50px rgba(0,191,255,.2))}
+.showcase-ring{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:90%;height:90%;border-radius:50%;border:1px dashed rgba(124,58,237,.2);animation:ringRotate 20s linear infinite}
+.showcase-ring2{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:75%;height:75%;border-radius:50%;border:1px dashed rgba(255,61,173,.15);animation:ringRotate 15s linear infinite reverse}
+@keyframes ringRotate{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.showcase-right{display:flex;flex-direction:column;gap:clamp(1.2rem,3vw,2rem)}
+.showcase-feature-item{display:flex;align-items:flex-start;gap:1rem;background:rgba(255,255,255,.03);border:1px solid rgba(78,30,160,.3);border-radius:16px;padding:clamp(.9rem,2vw,1.4rem);transition:border-color .25s,background .25s}
+.showcase-feature-item:hover{border-color:rgba(124,58,237,.5);background:rgba(124,58,237,.06)}
+.sfi-icon{font-size:clamp(1.4rem,3vw,1.8rem);flex-shrink:0;margin-top:.1rem}
+.sfi-content h4{font-family:'Fredoka One',cursive;font-size:clamp(.95rem,2.2vw,1.2rem);color:#fff;margin-bottom:.25rem}
+.sfi-content p{font-size:clamp(.78rem,1.8vw,.88rem);color:var(--soft);font-weight:600;line-height:1.5}
+
+/* TESTIMONIALS */
+.testimonials-section{position:relative;z-index:2;padding:clamp(3rem,7vw,6rem) clamp(1rem,5vw,3rem)}
+.testimonials-inner{max-width:1300px;margin:0 auto}
+.reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(.8rem,2vw,1.4rem);margin-top:clamp(2rem,4vw,3.5rem)}
+.review-card{background:linear-gradient(135deg,var(--card),var(--card2));border:1.5px solid var(--border);border-radius:20px;padding:clamp(1.2rem,2.5vw,1.8rem);transition:transform .3s,border-color .3s}
+.review-card:hover{transform:translateY(-5px);border-color:var(--border2)}
+.review-stars{font-size:1rem;margin-bottom:.7rem;letter-spacing:2px}
+.review-text{color:var(--soft);font-size:clamp(.82rem,1.9vw,.95rem);font-weight:700;line-height:1.65;margin-bottom:1rem;font-style:italic}
+.review-author{display:flex;align-items:center;gap:.7rem}
+.review-avatar{width:38px;height:38px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.1rem;border:2px solid rgba(255,255,255,.12)}
+.review-name{font-weight:800;font-size:clamp(.8rem,2vw,.9rem);color:#fff}
+.review-sub{font-size:clamp(.68rem,1.8vw,.76rem);color:var(--muted);font-weight:700}
+.review-verified{margin-left:auto;display:flex;align-items:center;gap:.3rem;font-size:.7rem;font-weight:800;color:var(--gr)}
+
+/* BUY */
+.buy-section{position:relative;z-index:2;padding:clamp(3rem,7vw,6rem) clamp(1rem,5vw,3rem) clamp(4rem,8vw,8rem)}
+.buy-inner{max-width:1100px;margin:0 auto}
+.buy-grid{display:grid;grid-template-columns:5fr 7fr;gap:clamp(1.5rem,3vw,2.5rem);align-items:start;margin-top:clamp(2rem,4vw,3rem)}
+.price-card{background:linear-gradient(160deg,var(--card),var(--card2));border:2px solid var(--border2);border-radius:26px;overflow:hidden;position:sticky;top:calc(var(--nav-h) + 1.5rem)}
+.price-card-top{background:linear-gradient(135deg,rgba(124,58,237,.3),rgba(255,61,173,.15));padding:clamp(1.5rem,3vw,2.5rem) clamp(1.2rem,2.5vw,2rem);border-bottom:1px solid var(--border);display:flex;flex-direction:column;align-items:center;gap:1rem;text-align:center;position:relative;overflow:hidden}
+.pc-device{width:clamp(100px,18vw,150px);height:auto;filter:drop-shadow(0 8px 25px rgba(124,58,237,.5));animation:deviceHover 4s ease-in-out infinite}
+.pc-name{font-family:'Fredoka One',cursive;font-size:clamp(1.1rem,2.5vw,1.5rem);color:var(--y)}
+.pc-stars{font-size:1.1rem;letter-spacing:2px}
+.pc-reviews{font-size:clamp(.7rem,1.8vw,.8rem);font-weight:700;color:var(--muted)}
+.pc-price{font-family:'Fredoka One',cursive;font-size:clamp(2.5rem,5vw,3.8rem);color:var(--gr);text-shadow:0 0 25px rgba(0,230,118,.4);line-height:1}
+.pc-price-note{font-size:clamp(.7rem,1.8vw,.78rem);font-weight:700;color:var(--muted)}
+.pc-badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(0,230,118,.15);border:1px solid rgba(0,230,118,.3);border-radius:50px;padding:.35rem .9rem;font-size:clamp(.7rem,1.8vw,.8rem);font-weight:800;color:var(--gr)}
+.price-card-bottom{padding:clamp(1.2rem,2.5vw,1.8rem) clamp(1.2rem,2.5vw,2rem)}
+.pc-includes{display:flex;flex-direction:column;gap:.65rem;margin-bottom:1.4rem}
+.pc-include-item{display:flex;align-items:center;gap:.7rem;font-size:clamp(.8rem,2vw,.9rem);font-weight:700;color:var(--soft)}
+.pc-divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:1rem 0}
+.checkout-card{background:linear-gradient(160deg,var(--card),var(--card2));border:2px solid var(--border);border-radius:26px;overflow:hidden}
+.checkout-tab-header{padding:clamp(1.2rem,2.5vw,1.8rem) clamp(1.4rem,3vw,2rem);display:flex;align-items:center;gap:.8rem;background:linear-gradient(90deg,rgba(124,58,237,.12),transparent);border-bottom:1px solid var(--border)}
+.tab-step{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--pu),var(--pk));display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:900;flex-shrink:0}
+.tab-title{font-family:'Fredoka One',cursive;font-size:clamp(1rem,2.5vw,1.25rem);color:#fff}
+.checkout-body{padding:clamp(1.4rem,3vw,2rem)}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:clamp(.6rem,2vw,.9rem)}
+.form-group{display:flex;flex-direction:column;gap:.3rem;margin-bottom:clamp(.55rem,1.5vw,.8rem)}
+.form-label{font-size:clamp(.68rem,1.8vw,.78rem);font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px}
+.form-input{background:rgba(255,255,255,.05);border:1.5px solid rgba(78,30,160,.5);border-radius:12px;color:#fff;padding:clamp(.6rem,2vw,.85rem) clamp(.8rem,2vw,1rem);font-family:'Nunito',sans-serif;font-size:clamp(.85rem,2.2vw,.98rem);font-weight:700;outline:none;transition:border-color .2s,box-shadow .2s,background .2s;width:100%;min-width:0}
+.form-input:focus{border-color:var(--pu);box-shadow:0 0 0 4px rgba(124,58,237,.18);background:rgba(255,255,255,.08)}
+.form-input::placeholder{color:rgba(255,255,255,.2)}
+.form-input.error{border-color:var(--re)!important;box-shadow:0 0 0 4px rgba(255,68,68,.12)!important}
+.stripe-element-wrap{background:rgba(255,255,255,.05);border:1.5px solid rgba(78,30,160,.5);border-radius:12px;padding:clamp(.7rem,2vw,.95rem) clamp(.8rem,2vw,1rem);transition:border-color .2s,box-shadow .2s;min-height:44px}
+.stripe-element-wrap.focused{border-color:var(--pu);box-shadow:0 0 0 4px rgba(124,58,237,.18)}
+.stripe-element-wrap.invalid{border-color:var(--re)}
+.section-divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:clamp(.8rem,2vw,1.2rem) 0}
+.order-summary-box{background:rgba(255,255,255,.03);border:1px solid rgba(78,30,160,.3);border-radius:14px;padding:clamp(.9rem,2vw,1.2rem);margin-bottom:clamp(1rem,2vw,1.4rem)}
+.order-row{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.3rem 0;font-weight:700;font-size:clamp(.8rem,2vw,.9rem);color:var(--soft)}
+.order-row.total-row{border-top:1px solid var(--border);margin-top:.4rem;padding-top:.6rem;font-size:clamp(.9rem,2.2vw,1.05rem);color:#fff}
+.order-row.total-row .amount{color:var(--gr);font-family:'Fredoka One',cursive;font-size:clamp(1.1rem,2.8vw,1.4rem)}
+.order-badge{background:rgba(0,230,118,.1);border:1px solid rgba(0,230,118,.2);border-radius:50px;padding:.15rem .6rem;font-size:.72rem;font-weight:800;color:var(--gr)}
+.btn-pay{width:100%;background:linear-gradient(135deg,var(--gr),var(--bl));color:var(--dark);border:none;padding:clamp(.9rem,2.5vw,1.15rem);border-radius:14px;font-family:'Fredoka One',cursive;font-size:clamp(1.05rem,2.8vw,1.35rem);cursor:pointer;transition:transform .2s,box-shadow .2s,opacity .2s;box-shadow:0 8px 35px rgba(0,230,118,.35);position:relative;overflow:hidden}
+.btn-pay::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.25),transparent)}
+.btn-pay:hover{transform:translateY(-3px);box-shadow:0 14px 45px rgba(0,230,118,.55)}
+.btn-pay:active{transform:scale(.98)}
+.btn-pay:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-pay-inner{display:flex;align-items:center;justify-content:center;gap:.6rem;position:relative;z-index:1}
+.secure-row{display:flex;align-items:center;justify-content:center;gap:clamp(.6rem,2vw,1.2rem);flex-wrap:wrap;margin-top:.9rem}
+.secure-item{display:flex;align-items:center;gap:.3rem;font-size:clamp(.68rem,1.8vw,.77rem);font-weight:800;color:var(--muted)}
+.stripe-note{display:flex;align-items:center;justify-content:center;gap:.4rem;margin-top:.5rem;font-size:clamp(.65rem,1.7vw,.73rem);font-weight:700;color:var(--muted)}
+.spinner{display:none;width:20px;height:20px;border:2px solid rgba(0,0,0,.3);border-top-color:var(--dark);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading .spinner{display:block}
+.loading .pay-text{display:none}
+#payment-error{display:none;background:rgba(255,68,68,.1);border:1px solid rgba(255,68,68,.3);border-radius:10px;padding:.7rem 1rem;margin-top:.6rem;font-size:.85rem;font-weight:700;color:#ff8888;text-align:center}
+
+/* SUCCESS */
+.success-overlay{display:none;position:fixed;inset:0;z-index:9999;background:rgba(8,1,26,.97);backdrop-filter:blur(10px);align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:2rem}
+.success-overlay.show{display:flex;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.success-card{background:linear-gradient(135deg,var(--card),var(--card2));border:2px solid var(--border2);border-radius:28px;padding:clamp(2rem,5vw,3.5rem) clamp(2rem,5vw,4rem);max-width:520px;width:100%}
+.success-emoji{font-size:clamp(3rem,10vw,5rem);animation:popIn .5s .2s cubic-bezier(.34,1.56,.64,1) both;display:block;margin-bottom:1rem}
+@keyframes popIn{from{transform:scale(0) rotate(-20deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.success-card h2{font-family:'Fredoka One',cursive;font-size:clamp(1.8rem,6vw,2.8rem);background:linear-gradient(90deg,var(--y),var(--o),var(--pk));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.7rem}
+.success-card p{color:var(--soft);font-size:clamp(.88rem,2.5vw,1.05rem);font-weight:700;line-height:1.6;margin-bottom:1.8rem}
+.confetti-container{position:fixed;inset:0;pointer-events:none;z-index:10000;overflow:hidden}
+.confetti-piece{position:absolute;top:-20px;animation:confettiFall linear forwards;border-radius:2px}
+@keyframes confettiFall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+/* FOOTER */
+footer{position:relative;z-index:2;background:rgba(0,0,0,.4);border-top:1px solid rgba(78,30,160,.3);padding:clamp(2rem,5vw,3.5rem) clamp(1rem,5vw,3rem)}
+.footer-inner{max-width:1300px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr;gap:clamp(1.5rem,4vw,3rem)}
+.footer-brand .footer-logo{font-family:'Fredoka One',cursive;font-size:clamp(1.3rem,3.5vw,1.8rem);background:linear-gradient(90deg,var(--y),var(--o));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.6rem}
+.footer-brand p{color:var(--muted);font-size:clamp(.78rem,2vw,.88rem);font-weight:700;line-height:1.6;max-width:300px}
+.footer-col h4{font-family:'Fredoka One',cursive;font-size:1rem;color:#fff;margin-bottom:.8rem}
+.footer-col a{display:block;color:var(--muted);font-size:clamp(.78rem,2vw,.85rem);font-weight:700;margin-bottom:.45rem;transition:color .2s}
+.footer-col a:hover{color:#fff}
+.footer-bottom{max-width:1300px;margin:.5rem auto 0;border-top:1px solid rgba(78,30,160,.2);padding-top:1.2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;font-size:clamp(.7rem,1.8vw,.8rem);font-weight:700;color:var(--muted)}
+.test-note{background:rgba(255,214,0,.1);border:1px solid rgba(255,214,0,.2);border-radius:50px;padding:.2rem .7rem;font-size:.72rem;color:var(--y)}
+
+::-webkit-scrollbar{width:7px}
+::-webkit-scrollbar-track{background:var(--dark)}
+::-webkit-scrollbar-thumb{background:var(--pu);border-radius:50px}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.shake{animation:shake .4s ease}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;padding-top:calc(var(--nav-h) + 2.5rem);text-align:center}
+  .hero-left{align-items:center}
+  .hero-right{order:-1}
+  .device-platform{max-width:360px}
+  .db-1{top:2%;right:2%}.db-2{bottom:5%;left:2%}.db-3{display:none}
+  .nav-links{display:none}
+  .features-grid{grid-template-columns:1fr 1fr}
+  .feat-card.wide{grid-column:span 2}
+  .showcase-inner{grid-template-columns:1fr;text-align:center}
+  .showcase-device{max-width:340px;margin:0 auto}
+  .reviews-grid{grid-template-columns:1fr 1fr}
+  .buy-grid{grid-template-columns:1fr}
+  .price-card{position:static}
+  .footer-inner{grid-template-columns:1fr 1fr}
+  .footer-brand{grid-column:span 2}
+}
+@media(max-width:600px){
+  :root{--nav-h:60px}
+  .hero-actions{flex-direction:column;width:100%;max-width:320px}
+  .btn-hero-primary,.btn-hero-secondary{width:100%;justify-content:center}
+  .hero-stats{justify-content:center}
+  .device-platform{max-width:290px}
+  .db-1,.db-2,.db-3{display:none}
+  .features-grid{grid-template-columns:1fr}
+  .feat-card.wide{grid-column:auto}
+  .reviews-grid{grid-template-columns:1fr}
+  .form-row-2{grid-template-columns:1fr}
+  .footer-inner{grid-template-columns:1fr}
+  .footer-brand{grid-column:auto}
+  .footer-bottom{flex-direction:column;text-align:center}
+}
+@media(max-width:380px){
+  .hero h1{font-size:2.4rem}
+  .section-heading{font-size:1.7rem}
+  .pc-price{font-size:2.2rem}
+}
+</style>
+</head>
+<body>
+<div class="mesh-bg"></div>
+<div class="stars"></div>
+<div class="floater" style="left:4%;animation-duration:15s;animation-delay:0s">🎮</div>
+<div class="floater" style="left:18%;animation-duration:19s;animation-delay:3s">⭐</div>
+<div class="floater" style="left:44%;animation-duration:13s;animation-delay:7s">🕹️</div>
+<div class="floater" style="left:67%;animation-duration:17s;animation-delay:1.5s">💥</div>
+<div class="floater" style="left:85%;animation-duration:21s;animation-delay:5s">🌟</div>
+
+<nav>
+  <a href="#" class="nav-logo"><div class="nav-logo-icon">🎮</div>Pixel Quest</a>
+  <div class="nav-links">
+    <a href="#features" class="nav-link">Features</a>
+    <a href="#showcase" class="nav-link">The Console</a>
+    <a href="#reviews" class="nav-link">Reviews</a>
+  </div>
+  <a href="#buy" class="nav-cta">🛒 Buy Now – £59.99</a>
+</nav>
+
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow"><span class="eyebrow-dot"></span>🚀 Just Launched – Limited Stock</div>
+    <h1>The Handheld<span class="line2">Built for Champions</span></h1>
+    <p class="hero-desc">500+ pre-loaded games, a stunning HD display, and 10-hour battery life. The only gaming console your kid will ever need.</p>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">500+</span><span class="stat-label">Games</span></div>
+      <div class="stat-div"></div>
+      <div class="stat"><span class="stat-num">10hr</span><span class="stat-label">Battery</span></div>
+      <div class="stat-div"></div>
+      <div class="stat"><span class="stat-num">5"</span><span class="stat-label">HD Screen</span></div>
+      <div class="stat-div"></div>
+      <div class="stat"><span class="stat-num">4.9★</span><span class="stat-label">Rating</span></div>
+    </div>
+    <div class="hero-actions">
+      <a href="#buy" class="btn-hero-primary">🛒 Get Yours for £59.99</a>
+      <a href="#features" class="btn-hero-secondary">✨ See Features</a>
+    </div>
+    <div class="trust-row">
+      <div class="trust-avatars">
+        <div class="trust-avatar">😊</div><div class="trust-avatar">🧒</div>
+        <div class="trust-avatar">👧</div><div class="trust-avatar">🧑</div>
+      </div>
+      <span class="trust-text"><strong>2,847 happy kids</strong> already playing</span>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="device-platform">
+      <div class="device-glow-ring"></div>
+      <span class="sparkle">✨</span><span class="sparkle">⭐</span><span class="sparkle">💫</span><span class="sparkle">🌟</span>
+      <div class="device-float">
+        <svg class="device-svg" viewBox="0 0 380 260" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="30" width="360" height="200" rx="50" fill="url(#hbg)"/>
+          <rect x="10" y="30" width="360" height="200" rx="50" fill="none" stroke="url(#hsg)" stroke-width="2.5"/>
+          <rect x="100" y="50" width="180" height="160" rx="16" fill="#060010"/>
+          <rect x="108" y="58" width="164" height="144" rx="12" fill="url(#hscr)"/>
+          <text x="190" y="105" text-anchor="middle" font-size="38">🏆</text>
+          <text x="190" y="145" text-anchor="middle" font-size="13" fill="white" font-family="monospace" font-weight="bold">LEVEL  42</text>
+          <text x="190" y="165" text-anchor="middle" font-size="11" fill="#FFD600" font-family="monospace">★ ★ ★ ★ ★</text>
+          <circle cx="60" cy="115" r="28" fill="url(#hjoy)"/><circle cx="60" cy="115" r="18" fill="#0d0125"/><circle cx="60" cy="115" r="10" fill="url(#hjoyi)"/>
+          <circle cx="320" cy="115" r="28" fill="url(#hjoy)"/><circle cx="320" cy="115" r="18" fill="#0d0125"/><circle cx="320" cy="115" r="10" fill="url(#hjoyi)"/>
+          <rect x="28" y="155" width="18" height="10" rx="3" fill="#1e0a50"/><rect x="22" y="161" width="10" height="18" rx="3" fill="#1e0a50"/>
+          <circle cx="305" cy="161" r="9" fill="#FF3DAD"/><text x="305" y="165" text-anchor="middle" font-size="9" fill="white" font-weight="bold">B</text>
+          <circle cx="322" cy="152" r="9" fill="#FFD600"/><text x="322" y="156" text-anchor="middle" font-size="9" fill="#080118" font-weight="bold">Y</text>
+          <circle cx="322" cy="170" r="9" fill="#00E676"/><text x="322" y="174" text-anchor="middle" font-size="9" fill="#080118" font-weight="bold">A</text>
+          <circle cx="339" cy="161" r="9" fill="#00BFFF"/><text x="339" y="165" text-anchor="middle" font-size="9" fill="#080118" font-weight="bold">X</text>
+          <rect x="30" y="22" width="75" height="17" rx="8.5" fill="url(#hsh)"/><text x="67" y="34" text-anchor="middle" font-size="8" fill="rgba(255,255,255,.7)" font-weight="bold">L1</text>
+          <rect x="275" y="22" width="75" height="17" rx="8.5" fill="url(#hsh)"/><text x="312" y="34" text-anchor="middle" font-size="8" fill="rgba(255,255,255,.7)" font-weight="bold">R1</text>
+          <defs>
+            <linearGradient id="hbg" x1="0" y1="30" x2="380" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#3A1480"/><stop offset="50%" stop-color="#5E20AA"/><stop offset="100%" stop-color="#2D0E68"/></linearGradient>
+            <linearGradient id="hsg" x1="0" y1="0" x2="380" y2="260" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FF3DAD"/><stop offset="40%" stop-color="#FFD600"/><stop offset="100%" stop-color="#00BFFF"/></linearGradient>
+            <linearGradient id="hscr" x1="108" y1="58" x2="272" y2="202" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#160440"/><stop offset="100%" stop-color="#080120"/></linearGradient>
+            <radialGradient id="hjoy" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#7C3AED"/><stop offset="100%" stop-color="#3D1275"/></radialGradient>
+            <radialGradient id="hjoyi" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#B07AF5"/><stop offset="100%" stop-color="#6B2FBE"/></radialGradient>
+            <linearGradient id="hsh" x1="0" y1="0" x2="75" y2="17" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FF3DAD"/><stop offset="100%" stop-color="#7C3AED"/></linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="device-badge db-1"><span class="db-icon">🔋</span><div class="db-text"><span class="db-val">10 Hours</span><span class="db-sub">Battery Life</span></div></div>
+      <div class="device-badge db-2"><span class="db-icon">🎮</span><div class="db-text"><span class="db-val">500+ Games</span><span class="db-sub">Pre-loaded</span></div></div>
+      <div class="device-badge db-3"><span class="db-icon">⭐</span><div class="db-text"><span class="db-val">4.9 / 5.0</span><span class="db-sub">Kid Rating</span></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item"><span>🎮</span> 500+ Games Pre-loaded</div>
+    <div class="marquee-item"><span>🔋</span> 10-Hour Battery</div>
+    <div class="marquee-item"><span>🌈</span> 5" HD Colour Screen</div>
+    <div class="marquee-item"><span>🛡️</span> Kid-Safe Design</div>
+    <div class="marquee-item"><span>🚚</span> Free UK Delivery</div>
+    <div class="marquee-item"><span>⭐</span> Rated 4.9/5 by Kids</div>
+    <div class="marquee-item"><span>🏆</span> Achievement System</div>
+    <div class="marquee-item"><span>🎵</span> Stereo Sound</div>
+    <div class="marquee-item"><span>🎮</span> 500+ Games Pre-loaded</div>
+    <div class="marquee-item"><span>🔋</span> 10-Hour Battery</div>
+    <div class="marquee-item"><span>🌈</span> 5" HD Colour Screen</div>
+    <div class="marquee-item"><span>🛡️</span> Kid-Safe Design</div>
+    <div class="marquee-item"><span>🚚</span> Free UK Delivery</div>
+    <div class="marquee-item"><span>⭐</span> Rated 4.9/5 by Kids</div>
+    <div class="marquee-item"><span>🏆</span> Achievement System</div>
+    <div class="marquee-item"><span>🎵</span> Stereo Sound</div>
+  </div>
+</div>
+
+<div class="section" id="features">
+  <div class="section-label">✨ Features</div>
+  <h2 class="section-heading">Everything a <span class="hl">Gaming Kid</span><br>Could Dream Of</h2>
+  <p class="section-sub">Packed with features that actually matter — and nothing that doesn't.</p>
+  <div class="features-grid">
+    <div class="feat-card wide">
+      <div class="feat-icon-wrap fi-purple">🎮</div>
+      <h3>500+ Pre-loaded Games</h3>
+      <p>Action, adventure, puzzles, racing, sports — every genre. Free monthly updates add even more.</p>
+      <div class="feat-bar-wrap"><div class="feat-bar-label"><span>Game Library</span><span>500+</span></div><div class="feat-bar-track"><div class="feat-bar-fill" style="--w:95%;background:linear-gradient(90deg,#7C3AED,#FF3DAD)"></div></div></div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon-wrap fi-green">🔋</div>
+      <h3>All-Day Battery</h3>
+      <p>Up to 10 hours of gameplay. School, travel, holidays — one charge covers it all.</p>
+      <div class="feat-bar-wrap"><div class="feat-bar-label"><span>Battery Life</span><span>10hrs</span></div><div class="feat-bar-track"><div class="feat-bar-fill" style="--w:88%;background:linear-gradient(90deg,#00E676,#00BFFF)"></div></div></div>
+    </div>
+    <div class="feat-card"><div class="feat-icon-wrap fi-blue">🌈</div><h3>5" HD Display</h3><p>Crystal-clear colours, deep blacks, and 60fps smooth gameplay. Stunning at this price.</p></div>
+    <div class="feat-card"><div class="feat-icon-wrap fi-pink">🛡️</div><h3>Kid-Safe by Design</h3><p>Drop-resistant, parental controls, and content filters built in. Safe from day one.</p><span class="feat-pill">✅ Parent Approved</span></div>
+    <div class="feat-card"><div class="feat-icon-wrap fi-orange">🎵</div><h3>Epic Sound</h3><p>Dual stereo speakers plus 3.5mm headphone jack for immersive audio anywhere.</p></div>
+    <div class="feat-card"><div class="feat-icon-wrap fi-yellow">🏆</div><h3>Achievement System</h3><p>Earn badges, unlock characters, climb leaderboards. Every session is a new challenge.</p><span class="feat-pill">🔥 Kids Love This</span></div>
+  </div>
+</div>
+
+<div class="showcase-section" id="showcase">
+  <div class="showcase-inner">
+    <div class="showcase-device">
+      <div class="showcase-ring"></div><div class="showcase-ring2"></div>
+      <svg class="showcase-svg" viewBox="0 0 380 260" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="30" width="360" height="200" rx="50" fill="url(#sbg)"/>
+        <rect x="10" y="30" width="360" height="200" rx="50" fill="none" stroke="url(#ssg)" stroke-width="2.5"/>
+        <rect x="100" y="50" width="180" height="160" rx="16" fill="#060010"/>
+        <rect x="108" y="58" width="164" height="144" rx="12" fill="url(#sscr)"/>
+        <text x="190" y="108" text-anchor="middle" font-size="38">🎯</text>
+        <text x="190" y="148" text-anchor="middle" font-size="13" fill="white" font-family="monospace" font-weight="bold">STAGE  7-3</text>
+        <text x="190" y="166" text-anchor="middle" font-size="10" fill="#00E676" font-family="monospace">SCORE: 99,999</text>
+        <circle cx="60" cy="115" r="28" fill="url(#sjoy)"/><circle cx="60" cy="115" r="18" fill="#0d0125"/><circle cx="60" cy="115" r="10" fill="url(#sjoyi)"/>
+        <circle cx="320" cy="115" r="28" fill="url(#sjoy)"/><circle cx="320" cy="115" r="18" fill="#0d0125"/><circle cx="320" cy="115" r="10" fill="url(#sjoyi)"/>
+        <rect x="28" y="155" width="18" height="10" rx="3" fill="#1e0a50"/><rect x="22" y="161" width="10" height="18" rx="3" fill="#1e0a50"/>
+        <circle cx="305" cy="161" r="9" fill="#FF3DAD"/><circle cx="322" cy="152" r="9" fill="#FFD600"/><circle cx="322" cy="170" r="9" fill="#00E676"/><circle cx="339" cy="161" r="9" fill="#00BFFF"/>
+        <rect x="30" y="22" width="75" height="17" rx="8.5" fill="url(#ssh)"/><rect x="275" y="22" width="75" height="17" rx="8.5" fill="url(#ssh2)"/>
+        <defs>
+          <linearGradient id="sbg" x1="0" y1="30" x2="380" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#1A0860"/><stop offset="100%" stop-color="#2D0E68"/></linearGradient>
+          <linearGradient id="ssg" x1="0" y1="0" x2="380" y2="260" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#00E676"/><stop offset="50%" stop-color="#00BFFF"/><stop offset="100%" stop-color="#7C3AED"/></linearGradient>
+          <linearGradient id="sscr" x1="108" y1="58" x2="272" y2="202" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#100335"/><stop offset="100%" stop-color="#060015"/></linearGradient>
+          <radialGradient id="sjoy" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#00BFFF"/><stop offset="100%" stop-color="#005580"/></radialGradient>
+          <radialGradient id="sjoyi" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#80DFFF"/><stop offset="100%" stop-color="#00BFFF"/></radialGradient>
+          <linearGradient id="ssh" x1="0" y1="0" x2="75" y2="17" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#00E676"/><stop offset="100%" stop-color="#00BFFF"/></linearGradient>
+          <linearGradient id="ssh2" x1="0" y1="0" x2="75" y2="17" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFD600"/><stop offset="100%" stop-color="#FF6B00"/></linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <div class="showcase-right">
+      <div class="section-label">🕹️ The Console</div>
+      <h2 class="section-heading">Engineered for<br><span class="hl">Pure Fun</span></h2>
+      <div class="showcase-feature-item"><span class="sfi-icon">🎮</span><div class="sfi-content"><h4>Dual Analogue Sticks</h4><p>Precise controls for every movement. Perfect for action, racing, and more.</p></div></div>
+      <div class="showcase-feature-item"><span class="sfi-icon">📡</span><div class="sfi-content"><h4>Wi-Fi Multiplayer</h4><p>Battle friends nearby — up to 4 players via local wireless.</p></div></div>
+      <div class="showcase-feature-item"><span class="sfi-icon">💾</span><div class="sfi-content"><h4>Auto Cloud Save</h4><p>Progress saved automatically. Kids never lose their achievements.</p></div></div>
+      <div class="showcase-feature-item"><span class="sfi-icon">🌡️</span><div class="sfi-content"><h4>Cool-Running Design</h4><p>Never gets hot in little hands, even after hours of play.</p></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="testimonials-section" id="reviews">
+  <div class="testimonials-inner">
+    <div class="section-label">💬 Reviews</div>
+    <h2 class="section-heading">Kids Are <span class="hl">Obsessed.</span><br>Parents Are Relieved.</h2>
+    <div class="reviews-grid">
+      <div class="review-card">
+        <div class="review-stars">⭐⭐⭐⭐⭐</div>
+        <p class="review-text">"My son literally screamed when he unwrapped it. He's been playing every single day for three months and hasn't got bored once. Worth every penny!"</p>
+        <div class="review-author"><div class="review-avatar" style="background:linear-gradient(135deg,#7C3AED,#FF3DAD)">👩</div><div><div class="review-name">Sarah M.</div><div class="review-sub">Mum of 2, Manchester</div></div><div class="review-verified">✓ Verified</div></div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">⭐⭐⭐⭐⭐</div>
+        <p class="review-text">"Battery genuinely lasts all day — took it on a 6-hour car journey and didn't need to charge once. Screen is gorgeous too."</p>
+        <div class="review-author"><div class="review-avatar" style="background:linear-gradient(135deg,#FF6B00,#FFD600)">👨</div><div><div class="review-name">James T.</div><div class="review-sub">Dad, Birmingham</div></div><div class="review-verified">✓ Verified</div></div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">⭐⭐⭐⭐⭐</div>
+        <p class="review-text">"The parental controls are a game-changer. I set time limits and she accepts it because the console tells her — not me. Genius!"</p>
+        <div class="review-author"><div class="review-avatar" style="background:linear-gradient(135deg,#00E676,#00BFFF)">👩</div><div><div class="review-name">Priya K.</div><div class="review-sub">Mum, London</div></div><div class="review-verified">✓ Verified</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="buy-section" id="buy">
+  <div class="buy-inner">
+    <div class="section-label">🛒 Get Yours</div>
+    <h2 class="section-heading">Order Your <span class="hl">Pixel Quest</span></h2>
+    <p class="section-sub">Free next-day UK delivery. 30-day money back guarantee. Secure payment powered by Stripe.</p>
+    <div class="buy-grid">
+      <div class="price-card">
+        <div class="price-card-top">
+          <svg class="pc-device" viewBox="0 0 380 260" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="30" width="360" height="200" rx="50" fill="url(#pbg)"/>
+            <rect x="10" y="30" width="360" height="200" rx="50" fill="none" stroke="url(#psg)" stroke-width="2.5"/>
+            <rect x="100" y="50" width="180" height="160" rx="16" fill="#060010"/>
+            <rect x="108" y="58" width="164" height="144" rx="12" fill="url(#pscr)"/>
+            <text x="190" y="108" text-anchor="middle" font-size="36">🎯</text>
+            <text x="190" y="145" text-anchor="middle" font-size="12" fill="white" font-family="monospace" font-weight="bold">PLAY NOW</text>
+            <circle cx="60" cy="115" r="25" fill="url(#pjoy)"/><circle cx="60" cy="115" r="15" fill="#0d0125"/>
+            <circle cx="320" cy="115" r="25" fill="url(#pjoy)"/><circle cx="320" cy="115" r="15" fill="#0d0125"/>
+            <circle cx="305" cy="161" r="8" fill="#FF3DAD"/><circle cx="322" cy="152" r="8" fill="#FFD600"/>
+            <circle cx="322" cy="170" r="8" fill="#00E676"/><circle cx="339" cy="161" r="8" fill="#00BFFF"/>
+            <rect x="30" y="22" width="75" height="17" rx="8.5" fill="url(#psh)"/><rect x="275" y="22" width="75" height="17" rx="8.5" fill="url(#psh)"/>
+            <defs>
+              <linearGradient id="pbg" x1="0" y1="30" x2="380" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#3A1480"/><stop offset="100%" stop-color="#2D0E68"/></linearGradient>
+              <linearGradient id="psg" x1="0" y1="0" x2="380" y2="260" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFD600"/><stop offset="100%" stop-color="#00E676"/></linearGradient>
+              <linearGradient id="pscr" x1="108" y1="58" x2="272" y2="202" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#130340"/><stop offset="100%" stop-color="#070120"/></linearGradient>
+              <radialGradient id="pjoy" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#7C3AED"/><stop offset="100%" stop-color="#3D1275"/></radialGradient>
+              <linearGradient id="psh" x1="0" y1="0" x2="75" y2="17" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FF3DAD"/><stop offset="100%" stop-color="#7C3AED"/></linearGradient>
+            </defs>
+          </svg>
+          <div class="pc-name">Pixel Quest Handheld</div>
+          <div class="pc-stars">⭐⭐⭐⭐⭐</div>
+          <div class="pc-reviews">2,847 verified reviews</div>
+          <div class="pc-price">£59.99</div>
+          <div class="pc-price-note">One-time payment · No subscription</div>
+          <div class="pc-badge">🟢 In Stock — Ships Tomorrow</div>
+        </div>
+        <div class="price-card-bottom">
+          <div class="pc-includes">
+            <div class="pc-include-item"><span>📦</span><span>Pixel Quest Console</span></div>
+            <div class="pc-include-item"><span>🔌</span><span>USB-C Charging Cable</span></div>
+            <div class="pc-include-item"><span>🎧</span><span>Earbuds Included</span></div>
+            <div class="pc-include-item"><span>📖</span><span>Quick Start Guide</span></div>
+            <div class="pc-include-item"><span>🎮</span><span>500+ Pre-loaded Games</span></div>
+            <div class="pc-include-item"><span>🚚</span><span>Free Next-Day UK Delivery</span></div>
+            <div class="pc-include-item"><span>🔄</span><span>30-Day Money Back Guarantee</span></div>
+          </div>
+          <div class="pc-divider"></div>
+          <div style="display:flex;align-items:center;gap:.5rem;font-size:.8rem;font-weight:700;color:var(--muted)"><span>🔒</span><span>Secured by <strong style="color:var(--soft)">Stripe</strong> — your card is never stored on our servers</span></div>
+        </div>
+      </div>
+      <div class="checkout-card">
+        <div class="checkout-tab-header">
+          <div class="tab-step">1</div>
+          <div class="tab-title">Your Details &amp; Payment</div>
+        </div>
+        <div class="checkout-body">
+          <div style="font-family:'Fredoka One',cursive;font-size:1rem;color:var(--soft);margin-bottom:.8rem">📦 Delivery Information</div>
+          <div class="form-row-2">
+            <div class="form-group"><label class="form-label">First Name</label><input class="form-input" type="text" id="fname" placeholder="Jamie" autocomplete="given-name"/></div>
+            <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" type="text" id="lname" placeholder="Smith" autocomplete="family-name"/></div>
+          </div>
+          <div class="form-group"><label class="form-label">Email Address</label><input class="form-input" type="email" id="email" placeholder="you@example.com" autocomplete="email"/></div>
+          <div class="form-group"><label class="form-label">Delivery Address</label><input class="form-input" type="text" id="address" placeholder="123 Game Street" autocomplete="street-address"/></div>
+          <div class="form-row-2">
+            <div class="form-group"><label class="form-label">City</label><input class="form-input" type="text" id="city" placeholder="London" autocomplete="address-level2"/></div>
+            <div class="form-group"><label class="form-label">Postcode</label><input class="form-input" type="text" id="postcode" placeholder="SW1A 1AA" autocomplete="postal-code"/></div>
+          </div>
+          <div class="section-divider"></div>
+          <div style="font-family:'Fredoka One',cursive;font-size:1rem;color:var(--soft);margin-bottom:.8rem">💳 Payment Details</div>
+          <div class="form-group">
+            <label class="form-label">Card Information</label>
+            <div id="stripe-card-element" class="stripe-element-wrap"></div>
+            <div id="stripe-card-errors" style="color:#ff8888;font-size:.78rem;font-weight:700;margin-top:.3rem;display:none"></div>
+          </div>
+          <div class="section-divider"></div>
+          <div class="order-summary-box">
+            <div class="order-row"><span>Pixel Quest Handheld × 1</span><span>£59.99</span></div>
+            <div class="order-row"><span>🚚 UK Delivery</span><span style="color:var(--gr);font-weight:800">FREE</span></div>
+            <div class="order-row"><span>VAT included</span><span class="order-badge">✓</span></div>
+            <div class="order-row total-row"><span>Total Today</span><span class="amount">£59.99</span></div>
+          </div>
+          <button class="btn-pay" id="pay-btn" onclick="handlePayment()">
+            <div class="btn-pay-inner"><div class="spinner"></div><span class="pay-text">🎮 Complete Order — £59.99</span></div>
+          </button>
+          <div id="payment-error"></div>
+          <div class="secure-row">
+            <div class="secure-item">🔒 SSL Encrypted</div>
+            <div class="secure-item">✅ Stripe Secured</div>
+            <div class="secure-item">🔄 30-Day Returns</div>
+          </div>
+          <div class="stripe-note">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#6772E5"><path d="M13.976 9.15c-2.172-.806-3.356-1.426-3.356-2.409 0-.831.683-1.305 1.901-1.305 2.227 0 4.515.858 6.09 1.631l.89-5.494C18.252.975 15.697 0 12.165 0 9.667 0 7.589.654 6.104 1.872 4.56 3.147 3.757 4.992 3.757 7.218c0 4.039 2.467 5.76 6.476 7.219 2.585.92 3.445 1.574 3.445 2.583 0 .98-.84 1.545-2.354 1.545-1.875 0-4.965-.921-6.99-2.109l-.9 5.555C5.175 22.99 8.385 24 11.714 24c2.641 0 4.843-.624 6.328-1.813 1.664-1.305 2.525-3.236 2.525-5.732 0-4.128-2.524-5.851-6.594-7.305h.003z"/></svg>
+            Payments processed securely by Stripe
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="footer-logo">🎮 Pixel Quest</div>
+      <p>The ultimate gaming handheld built for kids who love to play. Bringing joy to little gamers across the UK since 2025.</p>
+    </div>
+    <div class="footer-col"><h4>Quick Links</h4><a href="#features">Features</a><a href="#showcase">The Console</a><a href="#reviews">Reviews</a><a href="#buy">Buy Now</a></div>
+    <div class="footer-col"><h4>Support</h4><a href="#">FAQs</a><a href="#">Delivery Info</a><a href="#">Returns</a><a href="#">Contact Us</a></div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Pixel Quest Ltd. All rights reserved.</span>
+    <span class="test-note">⚠️ Test mode — use card 4242 4242 4242 4242</span>
+    <span>Privacy Policy · Terms</span>
+  </div>
+</footer>
+
+<div class="success-overlay" id="successOverlay">
+  <div class="confetti-container" id="confettiContainer"></div>
+  <div class="success-card">
+    <span class="success-emoji">🎉</span>
+    <h2>Order Placed!</h2>
+    <p>Your Pixel Quest is confirmed and heading your way! Check your email for tracking details. 🚀🎮</p>
+    <button class="btn-hero-primary" onclick="closeSuccess()" style="margin:0 auto">🎮 Back to Site</button>
+  </div>
+</div>
+
+<script>
+const stripe = Stripe('pk_test_51TI2cBInANudHX1tRvfcTrSQivbaqwbNvXZI56GDSLLdZsjzdFRBS57zjrIyzPnFWvOf0WQCl8o0Q8d31T5J0zhi00ZBro0b6n');
+const elements = stripe.elements({
+  appearance:{theme:'night',variables:{colorPrimary:'#7C3AED',colorBackground:'rgba(255,255,255,0.05)',colorText:'#ffffff',colorDanger:'#FF4444',fontFamily:'Nunito, sans-serif',borderRadius:'10px'}}
+});
+const cardElement = elements.create('card',{
+  style:{base:{fontSize:'16px',color:'#ffffff',fontFamily:'Nunito, sans-serif',fontWeight:'700','::placeholder':{color:'rgba(255,255,255,0.25)'}},invalid:{color:'#FF4444'}}
+});
+cardElement.mount('#stripe-card-element');
+cardElement.on('change',e=>{
+  const el=document.getElementById('stripe-card-errors');
+  if(e.error){el.textContent=e.error.message;el.style.display='block'}else{el.style.display='none'}
+  document.getElementById('stripe-card-element').classList.toggle('invalid',!!e.error);
+});
+cardElement.on('focus',()=>document.getElementById('stripe-card-element').classList.add('focused'));
+cardElement.on('blur',()=>document.getElementById('stripe-card-element').classList.remove('focused'));
+
+function validateField(id,regex){
+  const el=document.getElementById(id);
+  const ok=regex.test(el.value.trim());
+  el.classList.toggle('error',!ok);
+  if(!ok){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),500)}
+  return ok;
+}
+
+async function handlePayment(){
+  const btn=document.getElementById('pay-btn');
+  const errBox=document.getElementById('payment-error');
+  errBox.style.display='none';
+  const valid=[
+    validateField('fname',/^.{1,}$/),
+    validateField('lname',/^.{1,}$/),
+    validateField('email',/^[^\s@]+@[^\s@]+\.[^\s@]+$/),
+    validateField('address',/^.{4,}$/),
+    validateField('city',/^.{2,}$/),
+    validateField('postcode',/^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/i),
+  ];
+  if(!valid.every(Boolean))return;
+  btn.classList.add('loading');btn.disabled=true;
+  try{
+    const res=await fetch('/create-payment-intent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('email').value,name:`${document.getElementById('fname').value} ${document.getElementById('lname').value}`})});
+    const{clientSecret,error:serverErr}=await res.json();
+    if(serverErr)throw new Error(serverErr);
+    const{error,paymentIntent}=await stripe.confirmCardPayment(clientSecret,{payment_method:{card:cardElement,billing_details:{name:`${document.getElementById('fname').value} ${document.getElementById('lname').value}`,email:document.getElementById('email').value,address:{line1:document.getElementById('address').value,city:document.getElementById('city').value,postal_code:document.getElementById('postcode').value,country:'GB'}}}});
+    if(error){errBox.textContent=error.message;errBox.style.display='block'}
+    else if(paymentIntent.status==='succeeded'){showSuccess()}
+  }catch(err){errBox.textContent='Something went wrong. Please try again.';errBox.style.display='block';console.error(err)}
+  finally{btn.classList.remove('loading');btn.disabled=false}
+}
+
+function showSuccess(){document.getElementById('successOverlay').classList.add('show');launchConfetti()}
+function closeSuccess(){document.getElementById('successOverlay').classList.remove('show');document.getElementById('confettiContainer').innerHTML=''}
+function launchConfetti(){
+  const c=document.getElementById('confettiContainer');c.innerHTML='';
+  const cols=['#FFD600','#FF6B00','#FF3DAD','#00BFFF','#7C3AED','#00E676','#FF4444'];
+  for(let i=0;i<100;i++){const p=document.createElement('div');p.className='confetti-piece';p.style.cssText=`left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*cols.length)]};width:${5+Math.random()*9}px;height:${9+Math.random()*9}px;animation-duration:${1.4+Math.random()*2.2}s;animation-delay:${Math.random()*.9}s;transform:rotate(${Math.random()*360}deg);border-radius:${Math.random()>.5?'50%':'2px'}`;c.appendChild(p)}
+}
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.querySelector(a.getAttribute('href'))?.scrollIntoView({behavior:'smooth'})}));
+document.querySelectorAll('.form-input').forEach(el=>el.addEventListener('focus',()=>el.classList.remove('error')));
+</script>
+</body>
+</html>

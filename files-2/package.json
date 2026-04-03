@@ -1,0 +1,13 @@
+{
+  "name": "pixel-quest-shop",
+  "version": "1.0.0",
+  "description": "Pixel Quest handheld gaming shop with Stripe payments",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "stripe":  "^14.0.0"
+  }
+}
